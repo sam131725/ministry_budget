@@ -135,7 +135,8 @@ the tables. Vector and keyword search stay local.
 - **Access:** local by default; deployments stay locked until `APP_PASSWORD` is set
 - **Audit:** questions and steps are logged to `data/audit.log`
 
-These are rule-based protections that lower risk. They do not remove it.
+These are rule-based protections that lower risk. They do not remove it. See [SECURITY.md](SECURITY.md)
+for the principles followed, the OWASP LLM Top 10 mapping and known advisories.
 
 ## 🧪 Testing and accuracy
 

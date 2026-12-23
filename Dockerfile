@@ -4,8 +4,8 @@ RUN useradd --create-home app && chown app /app
 USER app
 ENV PATH=/home/app/.local/bin:$PATH REQUIRE_PASSWORD=1
 
-COPY --chown=app requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+COPY --chown=app requirements.lock .
+RUN pip install --no-cache-dir --user -r requirements.lock
 
 COPY --chown=app ministry_budget ministry_budget
 COPY --chown=app .streamlit .streamlit
