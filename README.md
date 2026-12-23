@@ -1,4 +1,4 @@
-# 🏛️ Ministry Budget
+# Ministry Budget
 
 **Ask India's Union Budget a question in plain language and see exactly how the answer was found.**
 
@@ -14,18 +14,18 @@ An agentic AI application that combines Text-to-SQL, hybrid RAG and Graph RAG, o
 
 ---
 
-## ✨ Highlights
+## Highlights
 
-| | Feature | What it does |
-|---|---|---|
-| 🧠 | **Multi-agent orchestration** | An orchestrator picks the right tools and delegates data questions to a SQL agent |
-| 🗃️ | **Text-to-SQL** | Writes SQL, reads errors, retries, and runs with read-only access |
-| 🔎 | **Hybrid RAG** | Meaning search (Chroma) and keyword search (FTS5), merged by reciprocal rank fusion |
-| 🕸️ | **Graph RAG** | Follows ministry → department → account head → speech passage |
-| 🛡️ | **Guardrails** | Input filtering, rate limits, safe SQL, link stripping and figure checks |
-| 🔍 | **Transparent answers** | The UI shows the SQL and searches behind each reply |
+| Feature | What it does |
+|---|---|
+| **Multi-agent orchestration** | An orchestrator picks the right tools and delegates data questions to a SQL agent |
+| **Text-to-SQL** | Writes SQL, reads errors, retries, and runs with read-only access |
+| **Hybrid RAG** | Meaning search (Chroma) and keyword search (FTS5), merged by reciprocal rank fusion |
+| **Graph RAG** | Follows ministry → department → account head → speech passage |
+| **Guardrails** | Input filtering, rate limits, safe SQL, link stripping and figure checks |
+| **Transparent answers** | The UI shows the sources searched; set `SHOW_SQL=1` to see the SQL too |
 
-## 💬 Try asking
+## Try asking
 
 - *What is the total 2026-27 allocation for the Ministry of Defence, by department?*
 - *Which three ministries have the largest allocation?*
@@ -33,28 +33,28 @@ An agentic AI application that combines Text-to-SQL, hybrid RAG and Graph RAG, o
 - *Health ministry ke departments aur unke sabse bade kharche kya hain?*
 - *Compare military spending as % of GDP for India, China and the US.*
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
-    U([👤 User]) --> UI[Streamlit UI / CLI]
-    UI --> IG[🛡️ Input guardrails]
-    IG --> O{{🧠 Orchestrator agent}}
-    O --> SA[🗃️ Text-to-SQL agent]
-    O --> HS[🔎 Hybrid search]
-    O --> GR[🕸️ Graph RAG]
-    O --> WS[🌐 Web search]
+    U([User]) --> UI[Streamlit UI / CLI]
+    UI --> IG[Input guardrails]
+    IG --> O{{Orchestrator agent}}
+    O --> SA[Text-to-SQL agent]
+    O --> HS[Hybrid search]
+    O --> GR[Graph RAG]
+    O --> WS[Web search]
     SA --> DB[(MySQL or SQLite)]
     HS --> VDB[(Chroma + FTS5)]
     GR --> KG[(NetworkX graph)]
-    O --> OG[🛡️ Output guardrails]
+    O --> OG[Output guardrails]
     OG --> UI
 ```
 
 Each agent is a LangGraph `StateGraph`: the model decides, a tool node executes, and the loop continues
 until there is an answer or the step limit is reached.
 
-## 🧰 Tech stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
@@ -67,7 +67,7 @@ until there is an answer or the step limit is reached.
 | Interface | Streamlit, plus a terminal chat |
 | Packaging | Docker |
 
-## 📊 Data
+## Data
 
 | Source | Contents |
 |---|---|
@@ -78,7 +78,7 @@ until there is an answer or the step limit is reached.
 
 The test suite checks that parsed line items add up to the published total of every demand (within ₹1 crore).
 
-## 🚀 Quick start
+## Quick start
 
 **Requirements:** Python 3.12, [uv](https://docs.astral.sh/uv/), and a Gemini or Claude API key.
 
@@ -96,7 +96,7 @@ streamlit run app.py                 # or: python -m ministry_budget
 
 To use Claude, set `ANTHROPIC_API_KEY` and `BUDGET_PROVIDER=anthropic`.
 
-## ⚙️ Configuration
+## Configuration
 
 Set these in `.env` (never commit it).
 
@@ -107,6 +107,7 @@ Set these in `.env` (never commit it).
 | `BUDGET_MODEL` | Main model | `gemini-3.5-flash-lite` / `claude-opus-5-6` |
 | `BUDGET_BACKUP_MODELS` | Gemini models tried if the main one fails | `gemini-3.1-flash-lite,gemini-2.5-flash` |
 | `BUDGET_EFFORT` | Claude reasoning effort | `medium` |
+| `SHOW_SQL` | Set to `1` to show SQL in the UI | off |
 | `APP_PASSWORD` | Shared login password | none |
 | `MAX_REQUESTS_PER_DAY` | Daily question cap | `200` |
 | `MYSQL_HOST` | Turns on MySQL | none (SQLite) |
@@ -127,7 +128,7 @@ MYSQL_SSL=1                       # for hosted services; MYSQL_SSL_CA=path verif
 Create the database and both users, run the ingest step, then `python -m ministry_budget.mysql` to copy
 the tables. Vector and keyword search stay local.
 
-## 🛡️ Security and guardrails
+## Security and guardrails
 
 - **SQL:** a single read statement, 5-second timeout, 200-row cap; on MySQL, a `SELECT`-only account
 - **Input:** length limit, basic prompt-injection filter, per-minute and per-day limits
@@ -138,7 +139,7 @@ the tables. Vector and keyword search stay local.
 These are rule-based protections that lower risk. They do not remove it. See [SECURITY.md](SECURITY.md)
 for the principles followed, the OWASP LLM Top 10 mapping and known advisories.
 
-## 🧪 Testing and accuracy
+## Testing and accuracy
 
 ```bash
 python -m unittest -v     # 12 tests, no API key needed (run ingest first)
@@ -149,7 +150,7 @@ python -m evals.run       # 30 questions with answers taken from the database
 because the API usage limit was reached. The questions are simple figure lookups; they do not measure
 cross-country comparisons, document questions or Graph RAG.
 
-## ☁️ Deployment
+## Deployment
 
 ```bash
 docker build -t ministry-budget .
@@ -160,7 +161,7 @@ On Render, Railway or Cloud Run: create a web service from the `Dockerfile`, add
 `APP_PASSWORD` as secrets, and allow at least 1 GB of memory. The image uses SQLite unless the `MYSQL_*`
 variables point to a hosted database. The Docker build has not been tested yet.
 
-## 📁 Project structure
+## Project structure
 
 ```
 ministry_budget/
@@ -179,7 +180,7 @@ ministry_budget/
 └── Dockerfile
 ```
 
-## ⚠️ Limitations
+## Limitations
 
 - Union government only; no state budgets
 - Other countries have World Bank indicators only, which lag by one or more years
@@ -187,7 +188,7 @@ ministry_budget/
 - Graph links to speech passages come from name matching, so they are approximate
 - Gemini web search needs Google Search quota on the key
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [ ] Harder evaluation questions, including comparisons and documents
 - [ ] Verifier agent for every figure

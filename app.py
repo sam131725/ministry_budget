@@ -13,13 +13,21 @@ st.title("Ministry Budget")
 st.caption("India's Union Budget 2026-27 and World Bank data. Check important figures against the source.")
 
 
+SHOW_SQL = os.getenv("SHOW_SQL") == "1"      # for demos; off for ordinary users
+LABELS = {"sql_agent": "Looked up the budget database", "sql": "SQL query",
+          "documents": "Searched the budget documents", "graph": "Explored the knowledge graph",
+          "web_search": "Searched the web"}
+
+
 def show(message):
     with st.chat_message(message["role"]):
         st.markdown(message["content"].replace("$", "\\$"))
         if message.get("trace"):
             with st.expander("How this was answered"):
                 for step in message["trace"]:
-                    st.caption(step["step"])
+                    if step["step"] == "sql" and not SHOW_SQL:
+                        continue
+                    st.caption(LABELS[step["step"]])
                     st.code(step["detail"], language="sql" if step["step"] == "sql" else None)
 
 
