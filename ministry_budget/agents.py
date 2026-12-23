@@ -132,9 +132,11 @@ def _run(graph, messages, trace, max_steps, evidence):
     return text if reason == "end_turn" else f"(incomplete: {reason}) {text}"
 
 
-def answer(question, history=(), llm=None):
-    """Return (answer_text, trace). history is a list of {"role", "content"} text turns."""
-    started, trace, evidence = time.monotonic(), [], []
+def answer(question, history=(), llm=None, trace=None):
+    """Return (answer_text, trace). history is a list of {"role", "content"} text turns.
+    Pass a list as `trace` to watch the steps being added while it runs."""
+    started, evidence = time.monotonic(), []
+    trace = [] if trace is None else trace
     try:
         question = guardrails.check_input(question)
     except guardrails.Blocked as reason:

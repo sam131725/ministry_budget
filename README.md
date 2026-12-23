@@ -23,6 +23,8 @@ An agentic AI application that combines Text-to-SQL, hybrid RAG and Graph RAG, o
 | **Hybrid RAG** | Meaning search (Chroma) and keyword search (FTS5), merged by reciprocal rank fusion |
 | **Graph RAG** | Follows ministry → department → account head → speech passage |
 | **Guardrails** | Input filtering, rate limits, safe SQL, link stripping and figure checks |
+| **Charts and graph explorer** | Ministry allocations, spending over time and an interactive knowledge graph |
+| **Live progress** | Shows each agent step as it runs and suggests follow-up questions |
 | **Transparent answers** | The UI shows the sources searched; set `SHOW_SQL=1` to see the SQL too |
 
 ## Try asking
@@ -174,6 +176,7 @@ ministry_budget/
 │   ├── vectors.py         # Chroma and hybrid search
 │   ├── graph_rag.py       # knowledge graph
 │   ├── guardrails.py      # input and output checks
+│   ├── views.py           # charts, graph picture, follow-ups
 │   └── config.py          # settings
 ├── tests/                 # data, agent and guardrail tests
 ├── evals/                 # accuracy test
@@ -192,7 +195,6 @@ ministry_budget/
 
 - [ ] Harder evaluation questions, including comparisons and documents
 - [ ] Verifier agent for every figure
-- [ ] Charts in the UI
 - [ ] Ministry-level data for more countries
 - [ ] Per-user accounts
 
