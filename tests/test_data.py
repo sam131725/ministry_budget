@@ -1,5 +1,4 @@
 """Offline checks on the built database. Run: python -m unittest -v"""
-import sqlite3
 import unittest
 
 from ministry_budget import db, graph_rag, vectors
@@ -9,7 +8,7 @@ SELECT a.demand_no, a.department, a.total_cr, ROUND(COALESCE(SUM(h.amount_cr), 0
 FROM india_ministry_allocation a
 LEFT JOIN india_head_expenditure h ON h.demand_no = a.demand_no
   AND h.fiscal_year = '2026-27' AND h.estimate_type = 'budget_estimate'
-GROUP BY a.demand_no
+GROUP BY a.demand_no, a.department, a.total_cr
 HAVING ABS(a.total_cr - COALESCE(SUM(h.amount_cr), 0)) > 1
 """
 
@@ -25,7 +24,7 @@ class DataTests(unittest.TestCase):
     def test_writes_are_refused(self):
         for sql in ("DELETE FROM india_summary", "DROP TABLE world_indicator",
                     "ATTACH DATABASE 'x.db' AS x", "PRAGMA table_info(india_summary)"):
-            with self.subTest(sql=sql), self.assertRaises(sqlite3.Error):
+            with self.subTest(sql=sql), self.assertRaises(db.SQLError):
                 db.run_sql(sql)
 
     def test_document_search(self):

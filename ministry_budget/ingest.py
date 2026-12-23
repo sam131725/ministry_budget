@@ -2,6 +2,7 @@
 
     python -m ministry_budget.ingest
 """
+import os
 import re
 import sqlite3
 
@@ -9,8 +10,8 @@ import openpyxl
 import requests
 from pypdf import PdfReader
 
-from . import vectors
-from .config import DB_PATH, DOCS, INDIA_BUDGET, RAW
+from . import mysql, vectors
+from .config import DB_PATH, DOCS, INDIA_BUDGET, MYSQL_HOST, RAW
 
 INDIA_FILES = {
     RAW / "allsbe.xlsx": "eb/allsbe.xlsx",
@@ -165,6 +166,9 @@ def main():
     db.close()
     tmp.replace(DB_PATH)
     print(f"  vector index: {vectors.build_index()} passages")
+    if MYSQL_HOST and os.getenv("MYSQL_LOAD_USER"):
+        print("loading MySQL")
+        mysql.load()
 
 
 if __name__ == "__main__":

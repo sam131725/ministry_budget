@@ -44,6 +44,25 @@ as secrets. Give it at least 1 GB of memory. The audit log and rate limits reset
 
 `python -m evals.run` asks 30 questions whose answers are read from the database.
 
+## MySQL
+
+Without `MYSQL_HOST`, SQL runs on the local SQLite file. With it, the text-to-SQL agent uses MySQL;
+vector search (Chroma) and keyword search stay local.
+
+```
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_DATABASE=ministry_budget
+MYSQL_USER=budget_reader          # GRANT SELECT only
+MYSQL_PASSWORD=...
+MYSQL_LOAD_USER=budget_loader     # used only to load data
+MYSQL_LOAD_PASSWORD=...
+MYSQL_SSL=1                       # hosted services; MYSQL_SSL_CA=path to verify the certificate
+```
+
+`python -m ministry_budget.mysql` copies the tables into MySQL. For a deployed app, run it once
+from your machine against the hosted database, then give the server only the reader account.
+
 ## Guardrails
 
 Question length and rate limits, a basic prompt-injection filter, read-only and size-limited SQL,

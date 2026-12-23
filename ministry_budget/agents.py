@@ -4,7 +4,6 @@ orchestrator graph:  agent <-> tools {SQL agent graph, hybrid search, knowledge 
 SQL agent graph:     agent <-> tools {run_sql}
 """
 import json
-import sqlite3
 import time
 from datetime import date
 
@@ -19,7 +18,7 @@ from langgraph.prebuilt import ToolNode
 from . import db, graph_rag, guardrails, vectors
 from .config import BACKUP_MODELS, BUDGET_YEAR, EFFORT, MODEL, PROVIDER
 
-SQL_SYSTEM = """You are the text-to-SQL agent for a government budget database (SQLite).
+SQL_SYSTEM = """You are the text-to-SQL agent for a government budget database ({dialect}).
 Write SELECT queries, run them with run_sql, and report the figures you got back.
 If a query errors or returns nothing, inspect the values (SELECT DISTINCT ... LIKE) and try again.
 
@@ -145,12 +144,12 @@ def answer(question, history=(), llm=None):
 
     @tool
     def run_sql(query: str) -> str:
-        """Run one read-only SQLite SELECT (WITH is allowed) against the budget database.
+        """Run one read-only SELECT (WITH is allowed) against the budget database.
         At most 200 rows are returned."""
         trace.append({"step": "sql", "detail": query})
         try:
-            return json.dumps(db.run_sql(query), ensure_ascii=False)
-        except (sqlite3.Error, sqlite3.Warning) as error:
+            return json.dumps(db.run_sql(query), ensure_ascii=False, default=str)
+        except db.SQLError as error:
             return f"SQL error: {error}"
 
     @tool
@@ -159,7 +158,7 @@ def answer(question, history=(), llm=None):
         totals and deficits, and World Bank fiscal indicators for other countries. The request must be
         a self-contained question in plain language, naming countries, ministries and years."""
         trace.append({"step": "sql_agent", "detail": request})
-        system = SQL_SYSTEM.format(year=BUDGET_YEAR, schema=db.schema_description())
+        system = SQL_SYSTEM.format(dialect=db.DIALECT, year=BUDGET_YEAR, schema=db.schema_description())
         sql_agent = build_graph(llm, system, [run_sql])
         return _run(sql_agent, [{"role": "user", "content": request}], trace, 17, evidence)
 
