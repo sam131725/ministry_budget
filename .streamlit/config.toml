@@ -1,0 +1,8 @@
+[server]
+address = "localhost"      # not reachable from the network until a login exists
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"
